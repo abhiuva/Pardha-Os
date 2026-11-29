@@ -22,7 +22,7 @@ function Empty({ children }) {
   return <p className="rounded-lg border border-dashed border-slate-700 p-4 text-sm text-slate-500">{children}</p>;
 }
 
-function ResponsePanel({ result, onDelegate, disabled }) {
+function ResponsePanel({ result, onDelegate, disabled, delegationEnabled, delegationDisabledReason }) {
   const payload = result?.response || result?.assistant_message?.response_payload;
   if (!payload) return <Empty>Run an executive command to create a response from the live conversation engine.</Empty>;
   const provider = payload.reasoning_provider || "deterministic";
@@ -60,8 +60,9 @@ function ResponsePanel({ result, onDelegate, disabled }) {
           {(payload.next_recommended_actions || []).map((action, index) => <div key={`${action.label}-${index}`} className="flex items-center gap-2 rounded-lg bg-slate-900 p-3 text-sm text-slate-300"><ChevronRight size={16} className="text-cyan-300" />{action.label}</div>)}
         </div>
       </section>
-      <button disabled={disabled} onClick={onDelegate} className="inline-flex h-11 items-center gap-2 rounded-lg bg-emerald-400 px-4 text-sm font-bold text-slate-950 disabled:opacity-40"><ArrowUpRight size={17} />Delegate as internal tasks</button>
-      <p className="text-xs text-slate-500">Delegation writes only to Pardha objectives and tasks. It does not write to Jira, email, CRM, or other external systems.</p>
+      <button data-testid="delegate-objective" disabled={disabled || !delegationEnabled} onClick={onDelegate} className="inline-flex h-11 items-center gap-2 rounded-lg bg-emerald-400 px-4 text-sm font-bold text-slate-950 disabled:cursor-not-allowed disabled:opacity-40"><ArrowUpRight size={17} />Delegate as internal tasks</button>
+      {!delegationEnabled && <p data-testid="delegation-disabled" className="text-xs text-amber-300">{delegationDisabledReason}</p>}
+      <p className="text-xs text-slate-500">Delegation is submitted only after server-attested business authorization. It never writes to Jira, email, CRM, or other external systems.</p>
     </div>
   );
 }
@@ -114,7 +115,7 @@ export default function CeoConsole({ businesses, initialBusinessId, token }) {
           <section className="rounded-lg border border-slate-800 bg-slate-950/80 p-5">
             <h2 className="text-base font-semibold text-white">Executive response</h2>
             <p className="mt-1 text-xs text-slate-500">Provider, model, fallback state, source evidence, capabilities, and errors are shown when reported.</p>
-            <div className="mt-4"><ResponsePanel result={vm.response} onDelegate={vm.delegate} disabled={busy} /></div>
+            <div className="mt-4"><ResponsePanel result={vm.response} onDelegate={vm.delegate} disabled={busy} delegationEnabled={vm.delegationEnabled} delegationDisabledReason={vm.delegationDisabledReason} /></div>
           </section>
         </div>
         <div className="space-y-5">

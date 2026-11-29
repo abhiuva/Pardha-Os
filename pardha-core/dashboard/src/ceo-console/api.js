@@ -55,7 +55,7 @@ export async function loadCeoWorkspace({ businessId, token, signal }) {
     request(`/runtime/executions${query}`, { token, signal }),
     request(`/planning/approvals${query}`, { token, signal }),
     request(`/conversations${query}`, { token, signal }),
-    request("/auth/security", { token, signal }),
+    request(`/auth/security${query}`, { token, signal }),
   ]);
 
   return {
@@ -124,26 +124,62 @@ export async function streamExecutiveCommand({ businessId, message, token, signa
   return result;
 }
 
-export function delegateObjective({ businessId, title, description, token, signal }) {
-  return request("/objectives", {
+export async function delegateObjective({ businessId, title, description, token, signal }) {
+  const result = await request("/objectives", {
     token,
     signal,
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ business_id: businessId, title, description, priority: "high" }),
   });
+  if (
+    result?.objective?.business_id !== businessId
+    || !Array.isArray(result?.tasks)
+    || result.tasks.some((task) => task?.business_id !== businessId)
+  ) {
+    throw new PardhaApiError("Delegation did not confirm ownership by the active business.", {
+      status: 409,
+      code: "cross_business_response",
+      details: { resource: "Delegation", business_id: businessId },
+    });
+  }
+  return result;
 }
 
-export function decidePlanApproval({ planId, decision, token, signal }) {
-  return request(`/planning/plans/${encodeURIComponent(planId)}/${decision}`, {
+export async function decidePlanApproval({ planId, businessId, decision, token, signal }) {
+  const result = await request(`/planning/plans/${encodeURIComponent(planId)}/${decision}`, {
     token,
     signal,
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ decided_by: "authenticated-session", comment: `Decision from CEO Console: ${decision}` }),
+    body: JSON.stringify({ comment: `Decision from CEO Console: ${decision}` }),
   });
+  if (result?.plan?.business_id !== businessId) {
+    throw new PardhaApiError("Approval decision did not confirm ownership by the active business.", {
+      status: 409,
+      code: "cross_business_response",
+      details: { resource: "Approval", business_id: businessId },
+    });
+  }
+  return result;
 }
 
-export function approvalIdentityIsEnforced(security) {
-  return security?.authorization_enforced === true && security?.authenticated_approval_identity === true;
+export function delegationAuthorizationIsEnforced(security, businessId) {
+  const attestation = security?.delegation_authorization;
+  return security?.authorization_enforced === true
+    && attestation?.authenticated_identity === true
+    && attestation?.business_scope_enforced === true
+    && attestation?.objective_creation_allowed === true
+    && attestation?.business_id === businessId;
+}
+
+export function approvalIdentityIsEnforced(security, businessId) {
+  const attestation = security?.approval_authorization;
+  return security?.authorization_enforced === true
+    && security?.authenticated_approval_identity === true
+    && attestation?.authenticated_identity === true
+    && attestation?.business_scope_enforced === true
+    && attestation?.exact_action_binding_enforced === true
+    && attestation?.second_authorized_human_enforced === true
+    && attestation?.business_id === businessId;
 }

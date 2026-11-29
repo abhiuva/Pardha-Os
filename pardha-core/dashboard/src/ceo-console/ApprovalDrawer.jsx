@@ -15,7 +15,7 @@ export function ApprovalDrawer({ approvals, enabled, open, onClose, onDecide }) 
         {!enabled && (
           <div className="mt-5 flex gap-3 rounded-lg border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-amber-100">
             <ShieldAlert className="mt-0.5 shrink-0" size={18} />
-            <p>Decisions are locked because the current server does not attest authenticated approval identity. This UI will not submit a forgeable approval.</p>
+            <p>Decisions are locked because the current server does not attest business-scoped exact-action authority and a second authorized human. This UI will not submit a forgeable approval.</p>
           </div>
         )}
         <div className="mt-5 space-y-3">
