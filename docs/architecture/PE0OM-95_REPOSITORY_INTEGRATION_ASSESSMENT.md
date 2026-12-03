@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Jira | PE0OM-95 (blocks PE0OM-96), epic PE0OM-92 |
-| Status | **RESEARCH COMPLETE — PO DECISION REQUIRED.** No third-party source has been copied into Pardha. |
+| Status | **RESEARCH COMPLETE. Founder decisions recorded 2026-12-03 (§9): Harvey reuse CONDITIONALLY approved; Sellbird post-v0.3.0 and Jarvis exclusions FINAL.** No third-party source has been copied into Pardha. |
 | Pardha baseline | `develop` @ `74d8e5d` (merge of PR #9), 2026-12-03 |
 | Method | Read-only GitHub API queries (repo metadata, git refs, `LICENSE` at each pinned commit) and a read-only inspection of the pinned Harvey archive outside this repository. No upstream code was executed or installed. |
 
@@ -15,6 +15,23 @@
 | **Sellbird ≥ v0.4.0** | Same repository | `v0.4.0` and `v0.5.0`: **AGPL-3.0**. The repository's current SPDX licence is AGPL-3.0. v0.4.0 adds a `NOTICE` file. | `v0.4.0` → `2e3b4f16…`, **new** `v0.5.0` → `8c743f1c475f61f7b2c04e50501cf6938a126ed6`. v0.3.0 → v0.4.0 spans 379 commits and 235 files. | Add `v0.5.0` to the AGPL exclusion list. Treat every tag after v0.3.0 as AGPL. |
 | **Paperclip** | `paperclipai/paperclip`, repo id `1170821064`, TypeScript / Node / React (pnpm monorepo: `server/`, `ui/`, `packages/`, `cli/`) | `LICENSE` = **MIT, © 2025 Paperclip AI** | Latest tag `v2026.1202.0` → `1ffe1fecb0d2dab06987d89069fe502842f75d9b`. Not pinned for reuse because nothing is reused. | Contract §9 is still accurate. |
 | **Jarvis** | `stevensaint/jarvis`, repo id `1373777135`, Python. Last push 2026-09-17. 4 stars. | `LICENSE` = **Apache-2.0**, and a **`NOTICE` file is present**. Earlier documents did not record the licence. | `main` = tag `jarvis-baseline-v0.1` → `181f2c6e5a99efd9706665430a20d7b135a8a6f4`. Also tag `julia-sprint-1-v0.1` → `1e0d7a3…`. | The repository contains desktop installers, Win32 tooling and a "self-modification" auditor agent, which is consistent with the CLAUDE.md §4 prohibitions. |
+
+### 1.1 Source references and licence evidence
+
+Every item below was read on 2026-12-03 through the GitHub REST API (`repos/{owner}/{repo}`, `git/ref/tags/{tag}`, `contents/LICENSE?ref={sha}`).
+
+| Evidence | Reference |
+|---|---|
+| Harvey v0.3.0 tree (pinned) | https://github.com/ethanplusai/sellbird/tree/e2632eb20ee2d4fb6fe04ae715a52f578acf9a37 |
+| Harvey v0.3.0 licence | https://github.com/ethanplusai/sellbird/blob/e2632eb20ee2d4fb6fe04ae715a52f578acf9a37/LICENSE (MIT, © 2026 Ethan Rogers) |
+| Adapted file 1 (candidate) | https://github.com/ethanplusai/sellbird/blob/e2632eb20ee2d4fb6fe04ae715a52f578acf9a37/harvey/gate.py |
+| Adapted file 2 (candidate; constants `INTENT_LABELS`, `OPT_OUT_PATTERNS`, `ESCALATION_PATTERNS` and function `_determine_stage` only) | https://github.com/ethanplusai/sellbird/blob/e2632eb20ee2d4fb6fe04ae715a52f578acf9a37/harvey/agents/handler.py |
+| Sellbird v0.4.0 licence (AGPL-3.0) | https://github.com/ethanplusai/sellbird/blob/2e3b4f16eaa94a781fefa81e859173dc6b7e9afb/LICENSE |
+| Sellbird v0.5.0 licence (AGPL-3.0) | https://github.com/ethanplusai/sellbird/blob/8c743f1c475f61f7b2c04e50501cf6938a126ed6/LICENSE |
+| Paperclip licence (MIT, © 2025 Paperclip AI) | https://github.com/paperclipai/paperclip/blob/1ffe1fecb0d2dab06987d89069fe502842f75d9b/LICENSE |
+| Jarvis licence (Apache-2.0, with `NOTICE`) | https://github.com/stevensaint/jarvis/blob/181f2c6e5a99efd9706665430a20d7b135a8a6f4/LICENSE |
+
+Reproduce the Harvey pin: `gh api repos/ethanplusai/sellbird/git/ref/tags/v0.3.0` should return `object.type = commit` and `object.sha = e2632eb20ee2d4fb6fe04ae715a52f578acf9a37`. The archive SHA-256 in §1 is for `gh api repos/ethanplusai/sellbird/tarball/e2632eb2…`. GitHub generates that archive on request, so its hash can change even when the source hasn't. The commit SHA is the authoritative pin.
 
 ## 2. Harvey v0.3.0 component review
 
@@ -92,7 +109,7 @@ Pardha-specific additions beyond Harvey: suppression (`suppressed=True` always f
 
 ## 7. Acceptance criteria
 
-**PE0OM-95 exit gate (this document):** pinned SHA and licence recorded ✅; file-level reuse list ✅; integration choices ✅; MIT notice plan ✅; independent Codex licence/source verification ⏳ (Codex); PO acceptance ⏳.
+**PE0OM-95 exit gate (this document):** pinned SHA and licence recorded ✅; file-level reuse list ✅; integration choices ✅; MIT notice plan ✅; PO acceptance in principle ✅ (2026-12-03, conditional, §9); independent Codex verification of provenance, pin, licence and attribution ⏳ (Codex). The gate closes only when Codex verification passes.
 
 **PE0OM-96 slice 1 (after PO approval and the PE0OM-64 gate):**
 - `THIRD_PARTY_NOTICES.md` lists both adapted files with the source path, commit, archive hash, full MIT text and modifications.
@@ -101,20 +118,37 @@ Pardha-specific additions beyond Harvey: suppression (`suppressed=True` always f
 - A transport test confirms `DisabledTransport.send` raises `ExternalWriteBlocked` even with `PARDHA_EXTERNAL_WRITES_ENABLED=true`, until PE0OM-78 provides verified authorization.
 - The import scan finds no forbidden module, and the full regression suite passes on disposable SQLite.
 
-## 8. Recommended delivery sequence
+## 8. MVP implementation sequence (updated 2026-12-03 after founder decisions)
 
-| Step | Work | Depends on | Owner | Estimate |
+| Step | Work | Gate that must be met first | Owner | Estimate | State |
+|---|---|---|---|---|---|
+| 0 | Founder accepts the limited-reuse strategy in principle | — | PO | — | **Done** (conditional, §9 D-H1) |
+| 1 | Independent verification of provenance, pinned commit, MIT licence and attribution for the two candidate components only | This document (PR review) | Codex | 0.25 d | Pending |
+| 2 | PE0OM-64 Sales design gate accepted | — | PO (design owned by the Codex lane per Jira label) | — | Pending |
+| 3 | **Step-1 email check.** Pure `outbound_gate`, `reply_triage` and `DisabledTransport`; `THIRD_PARTY_NOTICES.md`; tests. Mocked connectors and synthetic email data only. No routes, schema, mailbox access, cross-business data, sending or external writes. | Steps 1 **and** 2 | Claude | 1–1.5 d | Conditionally approved (D-H4) |
+| 4 | PE0OM-76 API authentication | Independent Codex QA of PE0OM-75, formal Jira dependency clearance, founder answers to D1–D8 | Claude | 2.5 d + QA | Approved in principle (D-H5) |
+| 5 | PE0OM-77 tenant/business RBAC; PE0OM-94 business packages | 4; PE0OM-93 | Claude | per story | Not started |
+| 6 | De-DP360 `app/sales` (business-package ICP, scoped qualification) | 5 | Claude | 1.5–2 d | Not started |
+| 7 | PE0OM-78 durable approvals and executor (A4 second-human approval) | 5 | Claude | per story | Not started |
+| 8 | Staged outbox via `approval_requests`, with the gate result attached as approver evidence | 7 | Claude | 1–1.5 d | Not started |
+| 9 | Prospect review, draft editor, outbox UI and synthetic reply simulation | 8, frozen API contract | Codex | 1.5–2 d | Not started |
+
+Step 3 may run in parallel with steps 4–5 because it adds no route, schema or I/O. Real mailbox access, any send and any external write remain prohibited until steps 4, 5 and 7 are complete and verified.
+
+## 9. Founder decisions (2026-12-03)
+
+**Final** means the decision is in force with no remaining condition. **Conditional** means it takes effect only when every listed condition is met. Until then, the prior restriction stands.
+
+| ID | Decision | Type | Conditions still open | Effect |
 |---|---|---|---|---|
-| 0 | PO approves this provenance and licence assessment | — | PO | — |
-| 0b | Independent licence and source re-verification | this doc | Codex | 0.25 d |
-| 1 | Pure `outbound_gate`, `reply_triage` and `DisabledTransport` + notices + tests (no routes, no schema) | 0, PE0OM-64 design gate | Claude | 1–1.5 d |
-| 2 | De-DP360 `app/sales` (business-package ICP, scoped qualification) | PE0OM-77, PE0OM-94 | Claude | 1.5–2 d |
-| 3 | Staged outbox via `approval_requests`; gate result attached as evidence; second-human approval (A4) | PE0OM-78 | Claude | 1–1.5 d |
-| 4 | Prospect review, draft editor, outbox UI and synthetic reply simulation | 3, frozen contract | Codex | 1.5–2 d |
+| D-H1 | Harvey v0.3.0 limited reuse is accepted in principle. Reuse is restricted to `harvey/gate.py` and the named parts of `harvey/agents/handler.py` (§1.1), both at commit `e2632eb20ee2d4fb6fe04ae715a52f578acf9a37`. **No other Harvey component may be imported.** | **Conditional** | Independent Codex verification of provenance, pinned commit, MIT licence and required attribution | Until verified, no Harvey code may enter Pardha. The exclusion of every other component is **final**. |
+| D-H2 | Every Sellbird tag after v0.3.0 (currently v0.4.0 `2e3b4f16…` and v0.5.0 `8c743f1c…`, both AGPL-3.0) is off-limits for source copying. Architectural reference is permitted. Earlier versions (for example v0.2.1 `2b8a7e25…`) need their own provenance verification and approval. | **Final** | — | No copying from later tags. Earlier tags are not approved by default. |
+| D-H3 | Jarvis (`stevensaint/jarvis`, Apache-2.0) is excluded from the Pardha MVP: no source imports, dependencies or runtime integration. | **Final** | — | CLAUDE.md §4 candidate status is superseded for the MVP |
+| D-H4 | Step-1 email check (§8 step 3) may start early | **Conditional** | PE0OM-64 accepted; D-H1 verification passed | Mocked connectors and synthetic email data only. No real mailbox, cross-business data, sending or external writes before the applicable security gates. |
+| D-H5 | PE0OM-76 implementation sequence is approved in principle | **Conditional** | Independent Codex QA of PE0OM-75; formal Jira dependency clearance; founder answers to D1–D8, which are presented privately on PE0OM-76 under CLAUDE.md §2 | No PE0OM-76 runtime change until all three conditions are met |
+| D-H6 | Push this documentation-only branch and open a draft PR for independent Codex review | **Final** | — | Merge still requires Codex QA and explicit PO approval (CLAUDE.md §3) |
 
-Step 1 could start before PE0OM-77/78 because it is pure library code with no route or schema. It is still gated by PE0OM-64 under CLAUDE.md §4, so starting it early needs explicit PO authorization.
-
-## 9. Not verified
+## 10. Not verified
 
 - Whether the v0.3.0 tag was ever moved before 2026-11-18. Today's ref matches the SHA recorded in the contract on 2026-11-18.
 - Harvey's own test suite was not executed (no upstream code was run).

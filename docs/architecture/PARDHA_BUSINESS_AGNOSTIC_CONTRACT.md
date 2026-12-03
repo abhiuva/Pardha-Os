@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Jira | PE0OM-93 (Wave 0), epic PE0OM-92 |
-| Status | **PROPOSED except A4**, approved by Product Owner on 2026-11-18. All other architecture decisions remain pending sign-off. A4 approval is policy only, not authorization to execute writes. |
+| Status | **PROPOSED except A4**, approved by Product Owner on 2026-11-18. All other architecture decisions remain pending sign-off. A4 approval is policy only, not authorization to execute writes. Third-party licence decisions of 2026-12-03 are recorded in §9. |
 | Baseline | `develop` @ `a321c48db9fa9024cd07ae04cbc7cc68fc543423`, 2026-11-18 |
 | Inputs | Pardha AI OS MVP Master Plan v1.0 (2026-11-17); `CLAUDE.md` §4 Architecture B (locked); PE0OM-34..39, PE0OM-56 (75–79), PE0OM-33, PE0OM-32 |
 
@@ -184,17 +184,30 @@ Separate worktrees and branches; never both tools on one file at once; shared co
 
 ## 9. Third-party code policy
 
-- **Harvey:** authoritative repository `ethanplusai/sellbird` (formerly Harvey), only tag `v0.3.0` = commit
-  `e2632eb20ee2d4fb6fe04ae715a52f578acf9a37` (MIT, © 2026 Ethan Rogers), verified from the GitHub tag ref and
-  `LICENSE` at that tag on 2026-11-18. Any reused file is listed in
-  `THIRD_PARTY_NOTICES.md` with source path, commit, licence text and modifications, and is reviewed in PE0OM-95 before use.
-  Its SQLite store, dashboard, scraping and SMTP transport are not imported.
-- **Sellbird ≥ v0.4.0:** the same authoritative repository; tag `v0.4.0` resolves to
-  `2e3b4f16eaa94a781fefa81e859173dc6b7e9afb`, whose `LICENSE` is AGPL-3.0 (verified 2026-11-18).
-  **No source may be copied.** Behaviour may be studied only to write an independent implementation.
-- **Paperclip** (`paperclipai/paperclip`, MIT; repository metadata and `LICENSE` verified 2026-11-18): architecture
-  reference only; no code imported. Any future source reuse requires a commit pin and separate license review.
-- **Jarvis:** unchanged; unapproved candidate under `CLAUDE.md` §4.
+Founder decisions of 2026-12-03 are recorded in full in `PE0OM-95_REPOSITORY_INTEGRATION_ASSESSMENT.md` §9, with
+source links and licence evidence. **Final** decisions take effect now. **Conditional** decisions take effect only
+once every listed condition is met.
+
+- **Harvey:** authoritative repository `ethanplusai/sellbird` (formerly Harvey; `ethanplusai/harvey` redirects to the
+  same GitHub repo id), only tag `v0.3.0` = commit `e2632eb20ee2d4fb6fe04ae715a52f578acf9a37` (MIT, © 2026 Ethan Rogers,
+  no `NOTICE` file). The pin was verified from the GitHub tag ref and `LICENSE` at that commit on 2026-11-18 and re-verified on 2026-12-03. The tag is
+  lightweight, so the commit SHA is the pin. **CONDITIONALLY APPROVED (2026-12-03):** reuse is limited to
+  `harvey/gate.py` and, from `harvey/agents/handler.py`, only `INTENT_LABELS`, `OPT_OUT_PATTERNS`, `ESCALATION_PATTERNS`
+  and `_determine_stage`. This takes effect only after independent Codex verification of provenance, pinned commit, MIT
+  licence and attribution. **FINAL:** no other Harvey component may be imported. That includes the SQLite store,
+  dashboard, scraping, the subscription-CLI "brain", auto-reply and every transport (SMTP, Gmail, Instantly). Each reused file is listed in
+  `THIRD_PARTY_NOTICES.md` with source path, commit, licence text and modifications.
+- **Sellbird after v0.3.0:** the same repository. `v0.4.0` = `2e3b4f16eaa94a781fefa81e859173dc6b7e9afb` and
+  `v0.5.0` = `8c743f1c475f61f7b2c04e50501cf6938a126ed6`, both AGPL-3.0 (verified 2026-12-03). **FINAL (2026-12-03):** every
+  tag after v0.3.0, including future tags, is off-limits for source copying. Architectural reference is permitted.
+  Versions earlier than v0.3.0 (for example `v0.2.1` = `2b8a7e25a4eec36f7a8213cc1d3ea8ca8b87c5cc`) need separate
+  provenance verification and approval.
+- **Paperclip** (`paperclipai/paperclip`, MIT, © 2025 Paperclip AI; `LICENSE` re-verified at
+  `1ffe1fecb0d2dab06987d89069fe502842f75d9b` = `v2026.1202.0` on 2026-12-03): architecture reference only; no code imported.
+  Any future source reuse requires a commit pin and separate licence review.
+- **Jarvis** (`stevensaint/jarvis`, Apache-2.0 with `NOTICE`, `main` = `181f2c6e5a99efd9706665430a20d7b135a8a6f4`,
+  verified 2026-12-03): **FINAL (2026-12-03): excluded from the Pardha MVP.** No source imports, dependencies or runtime
+  integration. The fallback stays Pardha's own React text chat and browser voice input.
 
 ## 10. Baseline and Wave 0 exit gate
 
@@ -216,6 +229,6 @@ Wave 0 exit gate (PE0OM-92) and current status:
 | Two parallel sessions cannot affect each other's business | NOT MET | PE0OM-76 + 77 |
 | No public route bypasses ownership | NOT MET | PE0OM-76 (route inventory test) + 77 |
 | Baseline tests/build documented | MET (above) | this document |
-| Licence inventory approved | PENDING PO | §9 sign-off |
+| Licence inventory approved | PARTIAL (2026-12-03): Sellbird post-v0.3.0 and Jarvis exclusions FINAL; Harvey limited reuse CONDITIONAL on Codex verification | §9; PE0OM-95 |
 | A4 separation of duties | PO APPROVED; enforcement NOT MET | PE0OM-78 and adversarial tests |
 | Remaining ADR decisions | PENDING PO | §2 A1–A3, A5–A9; §4 |
