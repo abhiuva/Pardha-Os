@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Jira | PE0OM-95 (blocks PE0OM-96), epic PE0OM-92 |
-| Status | **RESEARCH COMPLETE. Founder decisions recorded 2026-12-03 (§9): Harvey reuse CONDITIONALLY approved; Sellbird post-v0.3.0 and Jarvis exclusions FINAL.** No third-party source has been copied into Pardha. |
+| Status | **RESEARCH COMPLETE. Founder positions of 2026-12-03 are CONDITIONALLY AGREED (§9). The restrictions are applied now. Harvey reuse is not yet in effect, and no formal approval record exists yet.** No third-party source has been copied into Pardha. |
 | Pardha baseline | `develop` @ `74d8e5d` (merge of PR #9), 2026-12-03 |
 | Method | Read-only GitHub API queries (repo metadata, git refs, `LICENSE` at each pinned commit) and a read-only inspection of the pinned Harvey archive outside this repository. No upstream code was executed or installed. |
 
@@ -109,7 +109,7 @@ Pardha-specific additions beyond Harvey: suppression (`suppressed=True` always f
 
 ## 7. Acceptance criteria
 
-**PE0OM-95 exit gate (this document):** pinned SHA and licence recorded ✅; file-level reuse list ✅; integration choices ✅; MIT notice plan ✅; PO acceptance in principle ✅ (2026-12-03, conditional, §9); independent Codex verification of provenance, pin, licence and attribution ⏳ (Codex). The gate closes only when Codex verification passes.
+**PE0OM-95 exit gate (this document):** pinned SHA and licence recorded ✅; file-level reuse list ✅; integration choices ✅; MIT notice plan ✅; founder position conditionally agreed (2026-12-03, §9; formal record pending); independent Codex verification of provenance, pin, licence and attribution ⏳ (Codex). The gate closes only when Codex verification passes.
 
 **PE0OM-96 slice 1 (after PO approval and the PE0OM-64 gate):**
 - `THIRD_PARTY_NOTICES.md` lists both adapted files with the source path, commit, archive hash, full MIT text and modifications.
@@ -122,11 +122,11 @@ Pardha-specific additions beyond Harvey: suppression (`suppressed=True` always f
 
 | Step | Work | Gate that must be met first | Owner | Estimate | State |
 |---|---|---|---|---|---|
-| 0 | Founder accepts the limited-reuse strategy in principle | — | PO | — | **Done** (conditional, §9 D-H1) |
+| 0 | Founder agrees the limited-reuse strategy and records it formally | — | PO | — | Conditionally agreed (§9 D-H1a); formal record pending |
 | 1 | Independent verification of provenance, pinned commit, MIT licence and attribution for the two candidate components only | This document (PR review) | Codex | 0.25 d | Pending |
 | 2 | PE0OM-64 Sales design gate accepted | — | PO (design owned by the Codex lane per Jira label) | — | Pending |
-| 3 | **Step-1 email check.** Pure `outbound_gate`, `reply_triage` and `DisabledTransport`; `THIRD_PARTY_NOTICES.md`; tests. Mocked connectors and synthetic email data only. No routes, schema, mailbox access, cross-business data, sending or external writes. | Steps 1 **and** 2 | Claude | 1–1.5 d | Conditionally approved (D-H4) |
-| 4 | PE0OM-76 API authentication | Independent Codex QA of PE0OM-75, formal Jira dependency clearance, founder answers to D1–D8 | Claude | 2.5 d + QA | Approved in principle (D-H5) |
+| 3 | **Step-1 email check.** Pure `outbound_gate`, `reply_triage` and `DisabledTransport`; `THIRD_PARTY_NOTICES.md`; tests. Mocked connectors and synthetic email data only. No routes, schema, mailbox access, cross-business data, sending or external writes. | Steps 1 **and** 2 | Claude | 1–1.5 d | Conditionally agreed (D-H4) |
+| 4 | PE0OM-76 API authentication | Formal dependency clearance (Codex QA of PE0OM-75: PASS WITH CONDITIONS, 2026-12-03), formal founder record of D1–D8, security-slice acceptance | Claude | 2.5 d + QA | Conditionally agreed (D-H5); preparation only |
 | 5 | PE0OM-77 tenant/business RBAC; PE0OM-94 business packages | 4; PE0OM-93 | Claude | per story | Not started |
 | 6 | De-DP360 `app/sales` (business-package ICP, scoped qualification) | 5 | Claude | 1.5–2 d | Not started |
 | 7 | PE0OM-78 durable approvals and executor (A4 second-human approval) | 5 | Claude | per story | Not started |
@@ -135,18 +135,36 @@ Pardha-specific additions beyond Harvey: suppression (`suppressed=True` always f
 
 Step 3 may run in parallel with steps 4–5 because it adds no route, schema or I/O. Real mailbox access, any send and any external write remain prohibited until steps 4, 5 and 7 are complete and verified.
 
-## 9. Founder decisions (2026-12-03)
+## 9. Founder positions (2026-12-03)
 
-**Final** means the decision is in force with no remaining condition. **Conditional** means it takes effect only when every listed condition is met. Until then, the prior restriction stands.
+**Source.** These positions come from the founder's written instruction in the 2026-12-03 development session. **No formal approval record exists yet**: nothing is recorded in Jira, and no PR approval covers them. This document does not claim otherwise.
 
-| ID | Decision | Type | Conditions still open | Effect |
-|---|---|---|---|---|
-| D-H1 | Harvey v0.3.0 limited reuse is accepted in principle. Reuse is restricted to `harvey/gate.py` and the named parts of `harvey/agents/handler.py` (§1.1), both at commit `e2632eb20ee2d4fb6fe04ae715a52f578acf9a37`. **No other Harvey component may be imported.** | **Conditional** | Independent Codex verification of provenance, pinned commit, MIT licence and required attribution | Until verified, no Harvey code may enter Pardha. The exclusion of every other component is **final**. |
-| D-H2 | Every Sellbird tag after v0.3.0 (currently v0.4.0 `2e3b4f16…` and v0.5.0 `8c743f1c…`, both AGPL-3.0) is off-limits for source copying. Architectural reference is permitted. Earlier versions (for example v0.2.1 `2b8a7e25…`) need their own provenance verification and approval. | **Final** | — | No copying from later tags. Earlier tags are not approved by default. |
-| D-H3 | Jarvis (`stevensaint/jarvis`, Apache-2.0) is excluded from the Pardha MVP: no source imports, dependencies or runtime integration. | **Final** | — | CLAUDE.md §4 candidate status is superseded for the MVP |
-| D-H4 | Step-1 email check (§8 step 3) may start early | **Conditional** | PE0OM-64 accepted; D-H1 verification passed | Mocked connectors and synthetic email data only. No real mailbox, cross-business data, sending or external writes before the applicable security gates. |
-| D-H5 | PE0OM-76 implementation sequence is approved in principle | **Conditional** | Independent Codex QA of PE0OM-75; formal Jira dependency clearance; founder answers to D1–D8, which are presented privately on PE0OM-76 under CLAUDE.md §2 | No PE0OM-76 runtime change until all three conditions are met |
-| D-H6 | Push this documentation-only branch and open a draft PR for independent Codex review | **Final** | — | Merge still requires Codex QA and explicit PO approval (CLAUDE.md §3) |
+**Status levels:**
+- **PROPOSED**: an engineering recommendation with no founder position.
+- **CONDITIONALLY AGREED**: the founder agreed in the session, but the formal record is pending and/or listed conditions are open.
+- **FORMALLY ACCEPTED**: the founder's approval exists in a durable approval record and all conditions are met.
+
+**How each status applies.** A position that only **restricts** what may be done is applied immediately as a conservative default. A position that **permits** something takes effect only when it is formally accepted and every condition is met.
+
+| ID | Position | Kind | Status | Open conditions | Effect today |
+|---|---|---|---|---|---|
+| D-H1a | Harvey v0.3.0 limited reuse: only `harvey/gate.py` and, from `harvey/agents/handler.py`, only `INTENT_LABELS`, `OPT_OUT_PATTERNS`, `ESCALATION_PATTERNS` and `_determine_stage`, at commit `e2632eb20ee2d4fb6fe04ae715a52f578acf9a37` (MIT, §1.1) | Permissive | **CONDITIONALLY AGREED** | Independent Codex verification of provenance, pinned commit, MIT licence and required attribution; formal approval record | **No Harvey code may enter Pardha yet** |
+| D-H1b | No other Harvey component may be imported | Restrictive | **CONDITIONALLY AGREED** | Formal approval record | Applied now |
+| D-H2 | Every Sellbird tag after v0.3.0 (currently v0.4.0 `2e3b4f16eaa94a781fefa81e859173dc6b7e9afb` and v0.5.0 `8c743f1c475f61f7b2c04e50501cf6938a126ed6`, both AGPL-3.0) is off-limits for source copying. Architectural reference is permitted. Earlier versions (for example v0.2.1 `2b8a7e25a4eec36f7a8213cc1d3ea8ca8b87c5cc`) need separate provenance verification and approval. | Restrictive | **CONDITIONALLY AGREED** | Formal approval record | Applied now |
+| D-H3 | Jarvis (`stevensaint/jarvis`, Apache-2.0) excluded from the Pardha MVP: no source imports, dependencies or runtime integration | Restrictive | **CONDITIONALLY AGREED** | Formal approval record; CLAUDE.md wording alignment (§9.1) | Applied now |
+| D-H4 | The step-1 email check (§8 step 3) may start early | Permissive | **CONDITIONALLY AGREED** | PE0OM-64 accepted; D-H1a in effect; formal approval record | Not started. When it starts: mocked connectors and synthetic email data only, with no real mailbox, cross-business data, sending or external writes. |
+| D-H5 | PE0OM-76 implementation sequence | Permissive | **CONDITIONALLY AGREED** | Formal dependency clearance after the Codex QA of PE0OM-75 (PASS WITH CONDITIONS, 2026-12-03); formal founder record of D1–D8, which are held privately per CLAUDE.md §2; acceptance of the security slice | No PE0OM-76 runtime change |
+| D-H6 | Push this documentation-only branch and open a draft PR for independent Codex review | Permissive (process) | Instructed by the founder and carried out (PR #11) | — | Merge still requires Codex QA and explicit PO approval (CLAUDE.md §3) |
+
+Everything else in this document (§2–§8, including interfaces, invariants and estimates) is **PROPOSED**.
+
+### 9.1 CLAUDE.md inconsistency: proposed correction (not applied)
+
+`CLAUDE.md` §4 currently reads: *"**Personal Jarvis** (`stevensaint/jarvis`) is a candidate, **not approved**. No import without pinned commit, license/dependency review, isolated security and compatibility tests, and PO approval. Never import its shell, computer control, orchestrator or unrestricted tools. The fallback is Pardha's own React text chat."*
+
+That leaves a path to future approval, which is inconsistent with D-H3 (excluded from the MVP). The proposed replacement below is for a **separately authorized** constitution PR only. This PR does not edit `CLAUDE.md`.
+
+> - **Personal Jarvis** (`stevensaint/jarvis`, Apache-2.0) is **excluded from the Pardha MVP**: no source imports, dependencies or runtime integration. Any post-MVP reconsideration requires a new pinned-commit provenance, licence (including `NOTICE`) and dependency review, isolated security tests and recorded PO approval. Its shell, computer control, orchestrator and unrestricted tools are never imported. The fallback is Pardha's own React text chat.
 
 ## 10. Not verified
 

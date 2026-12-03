@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Jira | PE0OM-93 (Wave 0), epic PE0OM-92 |
-| Status | **PROPOSED except A4**, approved by Product Owner on 2026-11-18. All other architecture decisions remain pending sign-off. A4 approval is policy only, not authorization to execute writes. Third-party licence decisions of 2026-12-03 are recorded in §9. |
-| Baseline | `develop` @ `a321c48db9fa9024cd07ae04cbc7cc68fc543423`, 2026-11-18 |
+| Status | **PROPOSED except A4**, approved by Product Owner on 2026-11-18. All other architecture decisions remain pending sign-off. A4 approval is policy only, not authorization to execute writes. Third-party licence positions of 2026-12-03 are in §9. Each is labelled proposed, conditionally agreed or formally accepted as defined there. |
+| Baseline | Written against `develop` @ `a321c48db9fa9024cd07ae04cbc7cc68fc543423` (2026-11-18). Facts refreshed against `develop` @ `74d8e5d7fc10e96b49dcfff47b4b63ee3eda92c3` (2026-12-03), which includes merged PRs #6–#9. |
 | Inputs | Pardha AI OS MVP Master Plan v1.0 (2026-11-17); `CLAUDE.md` §4 Architecture B (locked); PE0OM-34..39, PE0OM-56 (75–79), PE0OM-33, PE0OM-32 |
 
 This document maps the product-agnostic MVP plan onto the approved architecture. Section 2 lists every point where
@@ -18,8 +18,8 @@ the plan would change an approved decision; each needs explicit PO sign-off and 
 | Authenticated Conversation Gateway | Authenticated principal → tenant/business scope | `app/auth`, `app/enterprise`, `app/business`, `app/conversations` | PE0OM-76, 77, 55 |
 | OpenAI Chief of Staff | CEO Orchestrator / Plan Engine / Task Delegation | `app/chief_of_staff`, `app/planning`; the referenced `app/ceo_agent` prototype is not committed and is not an existing module | PE0OM-44, 58, 73 |
 | Registered Specialist Agent Runtime | Agent registry, org chart, agent instances | `app/agents`, `app/capabilities`, `app/mcp`, `app/kernel`, `specialists` table | PE0OM-45, 61–66 (design gates), 84–89, 94 |
-| Central Policy / RBAC / HITL | Policy-enforced capability gateway, approval gate, budgets | `app/planning` approvals; open PR #6 adds `app/capabilities/policy.py` for the limited PE0OM-75 allowlist | PE0OM-75, 77, 78, 59 |
-| Durable Verified Executor | Durable execution control plane: claims, leases, retries, idempotency | `app/runtime`, `app/planning`; PR #6 adds the limited PE0OM-75 controls described in §3.1, while leases and recovery remain PE0OM-78 | PE0OM-78, 58 |
+| Central Policy / RBAC / HITL | Policy-enforced capability gateway, approval gate, budgets | `app/planning` approvals; `app/capabilities/policy.py` and `app/security/write_guard.py` (PE0OM-75, merged via PR #6) provide the limited allowlist and fail-closed external-write guard | PE0OM-75, 77, 78, 59 |
+| Durable Verified Executor | Durable execution control plane: claims, leases, retries, idempotency | `app/runtime`, `app/planning`; the limited PE0OM-75 controls described in §3.1 (merged via PR #6) are in place, while leases and recovery remain PE0OM-78 | PE0OM-78, 58 |
 | Business Connectors and Memory | Business packages, connectors, scoped memory | `app/jira`, `app/hubspot`, `app/sales`, `app/marketing`, `app/knowledge`, `app/memory` | PE0OM-46, 47, 48, 94, 95, 96 |
 | (cross-cutting) Model routing | Reasoning Gateway (truthful fallback, metering) | `app/reasoning`, `app/ai` | PE0OM-32, 43, 57 |
 
@@ -60,9 +60,9 @@ Staff orchestration) close this; no OpenAI spend is authorized yet.
 
 | State | Verified behavior | Explicit boundary |
 |---|---|---|
-| Current `develop` @ `a321c48db9fa9024cd07ae04cbc7cc68fc543423` | Existing planning/runtime services; no PR #6 execution hardening is merged | Do not attribute PR #6 behavior to `develop` |
-| PR #6 @ `58ae26e63e5ee5bbb160d0dda3024f814073a436` (open) | Atomic execution and queue claims, retry serialization, attempt-generation fencing, stale-worker persistence rejection, fail-closed capability/write guards, explicit operator-driven queue processing | No lease expiry, heartbeat, crash recovery, unattended worker, plan-node exactly-once across entry points or durable exact-payload action approval |
-| Future PE0OM-78 | Durable payload-bound approvals, leases, heartbeat/expiry recovery, fenced takeover and idempotent execution across entry points | Proposed work; not implemented by PR #6 or this document |
+| Historical `develop` @ `a321c48db9fa9024cd07ae04cbc7cc68fc543423` (2026-11-18) | Planning/runtime services before PE0OM-75 hardening | Superseded |
+| Current `develop` @ `74d8e5d7fc10e96b49dcfff47b4b63ee3eda92c3` (2026-12-03). PR #6 head `58ae26e63e5ee5bbb160d0dda3024f814073a436` was merged on 2026-11-30 as `2c8d769c04c4cf465f0452241f6c808556d3ec0a`. `pardha-core/app/` is unchanged from that merge to `74d8e5d`. | Atomic execution and queue claims, retry serialization, attempt-generation fencing, stale-worker persistence rejection, fail-closed capability/write guards, explicit operator-driven queue processing | No lease expiry, heartbeat, crash recovery, unattended worker, plan-node exactly-once across entry points or durable exact-payload action approval. No API authentication (PE0OM-76). |
+| Future PE0OM-78 | Durable payload-bound approvals, leases, heartbeat/expiry recovery, fenced takeover and idempotent execution across entry points | Proposed work; not implemented by PE0OM-75 or this document |
 
 ## 4. Proposed decisions (ADRs, pending sign-off)
 
@@ -99,8 +99,8 @@ approves it. Imperative wording describes the proposed contract and does not rec
 
 ## 6. Delivery order and existing-issue crosswalk
 
-Dependency chain (Jira "Blocks" links independently checked 2026-11-18):
-`PE0OM-75 (PR #6, in review) → 76 → 77 → 78 → 79`; separately `77 → 94 (W1)`, with `PE0OM-93` (this document) blocking `PE0OM-94`,
+Dependency chain (Jira "Blocks" links checked 2026-11-18 and re-read 2026-12-03):
+`PE0OM-75 (merged via PR #6 on 2026-11-30; independent Codex QA 2026-12-03: PASS WITH CONDITIONS; Jira status not yet updated) → 76 → 77 → 78 → 79`; separately `77 → 94 (W1)`, with `PE0OM-93` (this document) blocking `PE0OM-94`,
 and `PE0OM-95` + `PE0OM-64` design gate + `PE0OM-78` blocking `PE0OM-96` (sales, no send).
 
 | MVP plan item | Existing issue(s) | Note |
@@ -184,21 +184,25 @@ Separate worktrees and branches; never both tools on one file at once; shared co
 
 ## 9. Third-party code policy
 
-Founder decisions of 2026-12-03 are recorded in full in `PE0OM-95_REPOSITORY_INTEGRATION_ASSESSMENT.md` §9, with
-source links and licence evidence. **Final** decisions take effect now. **Conditional** decisions take effect only
-once every listed condition is met.
+Decision status uses three levels:
+
+- **PROPOSED**: an engineering recommendation with no founder position yet.
+- **CONDITIONALLY AGREED**: the founder agreed in the 2026-12-03 development-session instruction, but there is **no formal approval record yet** (no Jira approval and no PR approval), and/or listed conditions are still open.
+- **FORMALLY ACCEPTED**: the founder's approval exists in a durable approval record and every condition is met.
+
+Positions that only **restrict** what may be done are applied immediately as conservative defaults, even before formal acceptance. A position that **permits** something takes effect only when it is formally accepted and its conditions are met. As of 2026-12-03, **none of the positions below is formally accepted.** Detail, source links and licence evidence are in `PE0OM-95_REPOSITORY_INTEGRATION_ASSESSMENT.md` §9.
 
 - **Harvey:** authoritative repository `ethanplusai/sellbird` (formerly Harvey; `ethanplusai/harvey` redirects to the
   same GitHub repo id), only tag `v0.3.0` = commit `e2632eb20ee2d4fb6fe04ae715a52f578acf9a37` (MIT, © 2026 Ethan Rogers,
   no `NOTICE` file). The pin was verified from the GitHub tag ref and `LICENSE` at that commit on 2026-11-18 and re-verified on 2026-12-03. The tag is
-  lightweight, so the commit SHA is the pin. **CONDITIONALLY APPROVED (2026-12-03):** reuse is limited to
+  lightweight, so the commit SHA is the pin. **CONDITIONALLY AGREED (2026-12-03), permissive:** reuse is limited to
   `harvey/gate.py` and, from `harvey/agents/handler.py`, only `INTENT_LABELS`, `OPT_OUT_PATTERNS`, `ESCALATION_PATTERNS`
   and `_determine_stage`. This takes effect only after independent Codex verification of provenance, pinned commit, MIT
-  licence and attribution. **FINAL:** no other Harvey component may be imported. That includes the SQLite store,
+  licence and attribution, and after formal acceptance. **CONDITIONALLY AGREED, restrictive, applied now:** no other Harvey component may be imported. That includes the SQLite store,
   dashboard, scraping, the subscription-CLI "brain", auto-reply and every transport (SMTP, Gmail, Instantly). Each reused file is listed in
   `THIRD_PARTY_NOTICES.md` with source path, commit, licence text and modifications.
 - **Sellbird after v0.3.0:** the same repository. `v0.4.0` = `2e3b4f16eaa94a781fefa81e859173dc6b7e9afb` and
-  `v0.5.0` = `8c743f1c475f61f7b2c04e50501cf6938a126ed6`, both AGPL-3.0 (verified 2026-12-03). **FINAL (2026-12-03):** every
+  `v0.5.0` = `8c743f1c475f61f7b2c04e50501cf6938a126ed6`, both AGPL-3.0 (verified 2026-12-03). **CONDITIONALLY AGREED (2026-12-03), restrictive, applied now; formal record pending:** every
   tag after v0.3.0, including future tags, is off-limits for source copying. Architectural reference is permitted.
   Versions earlier than v0.3.0 (for example `v0.2.1` = `2b8a7e25a4eec36f7a8213cc1d3ea8ca8b87c5cc`) need separate
   provenance verification and approval.
@@ -206,7 +210,7 @@ once every listed condition is met.
   `1ffe1fecb0d2dab06987d89069fe502842f75d9b` = `v2026.1202.0` on 2026-12-03): architecture reference only; no code imported.
   Any future source reuse requires a commit pin and separate licence review.
 - **Jarvis** (`stevensaint/jarvis`, Apache-2.0 with `NOTICE`, `main` = `181f2c6e5a99efd9706665430a20d7b135a8a6f4`,
-  verified 2026-12-03): **FINAL (2026-12-03): excluded from the Pardha MVP.** No source imports, dependencies or runtime
+  verified 2026-12-03): **CONDITIONALLY AGREED (2026-12-03), restrictive, applied now; formal record pending: excluded from the Pardha MVP.** No source imports, dependencies or runtime
   integration. The fallback stays Pardha's own React text chat and browser voice input.
 
 ## 10. Baseline and Wave 0 exit gate
@@ -214,13 +218,21 @@ once every listed condition is met.
 Historical developer report: `develop` @ `97890a1` had 155/155 backend tests, and an earlier PR #6 revision reported
 193/193. Those counts are historical and are not presented as independent verification.
 
-Current independent Codex verification on 2026-11-18: PR #8 application tree @
+Historical independent Codex verification on 2026-11-18: the PR #8 application tree @
 `019e6b1b72ba3e6d8a4df6789b476b47ccb75a25` passed **155/155** backend tests on a fresh disposable SQLite database
-with credentials unset, scheduler/watchers disabled and live connector writes disabled; its React production build
-also passed. Current `develop` @ `a321c48db9fa9024cd07ae04cbc7cc68fc543423` differs from the tested application tree
-only by documentation. Separate prior Codex QA at current PR #6 HEAD `58ae26e63e5ee5bbb160d0dda3024f814073a436`
-reported **51/51** focused and **206/206** full tests; this document does not relabel that earlier run as evidence
-executed during this remediation.
+with credentials unset, scheduler/watchers disabled and live connector writes disabled. Its React production build
+also passed. On the same date, Codex QA of the PR #6 head `58ae26e63e5ee5bbb160d0dda3024f814073a436` reported **51/51** focused
+and **206/206** full tests.
+
+Current independent Codex QA, as reported in the founder's QA handoff of 2026-12-03, ran on `develop` @
+`74d8e5d7fc10e96b49dcfff47b4b63ee3eda92c3`:
+- **51/51** focused security tests and **206/206** backend tests passed.
+- PE0OM-75, PE0OM-80 and PE0OM-81: **PASS WITH CONDITIONS**.
+- No P0 defects.
+- Authentication, server-derived identity enforcement and session-token handling remain **P1 release blockers**.
+- The full MVP release verdict is **FAIL**.
+
+The author of this document did not run these tests. They are cited from the QA handoff.
 
 Wave 0 exit gate (PE0OM-92) and current status:
 
@@ -228,7 +240,7 @@ Wave 0 exit gate (PE0OM-92) and current status:
 |---|---|---|
 | Two parallel sessions cannot affect each other's business | NOT MET | PE0OM-76 + 77 |
 | No public route bypasses ownership | NOT MET | PE0OM-76 (route inventory test) + 77 |
-| Baseline tests/build documented | MET (above) | this document |
-| Licence inventory approved | PARTIAL (2026-12-03): Sellbird post-v0.3.0 and Jarvis exclusions FINAL; Harvey limited reuse CONDITIONAL on Codex verification | §9; PE0OM-95 |
+| Baseline tests/build documented | MET (above; current run cited from 2026-12-03 Codex QA) | this document |
+| Licence inventory approved | NOT MET: positions CONDITIONALLY AGREED 2026-12-03 (restrictions applied now); formal approval record and Codex verification of Harvey provenance pending | §9; PE0OM-95 |
 | A4 separation of duties | PO APPROVED; enforcement NOT MET | PE0OM-78 and adversarial tests |
 | Remaining ADR decisions | PENDING PO | §2 A1–A3, A5–A9; §4 |
